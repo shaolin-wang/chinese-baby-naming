@@ -1,9 +1,9 @@
 // 中文宝宝起名 · 五格三才评分脚本（离线确定性，真实康熙笔画）
 // 依赖：shunshi-naming-core / shunshi-kangxi-core（npm install）
 // 用法：
-//   node score.mjs 张 明轩           → 单姓+双字名
-//   node score.mjs 张 明德文         → 单姓+三字名（字辈扩展公式）
-//   node score.mjs --best 张 鼠      → 本姓适用的五格全吉模型 + 每个范式可用落字
+//   node score.mjs 孔 明轩           → 单姓+双字名
+//   node score.mjs 孔 明德文         → 单姓+三字名（字辈扩展公式）
+//   node score.mjs --best 孔 鼠      → 本姓适用的五格全吉模型 + 每个范式可用落字
 import { totalKangxiStrokes, searchChars } from 'shunshi-kangxi-core';
 import { wuge, sancai, shuliLevel, judgeCharAllZodiacs } from 'shunshi-naming-core';
 import { POOL, WANGHONG } from './pool.mjs';
@@ -19,7 +19,7 @@ function strokesOrThrow(ch) {
   return n;
 }
 
-// 单姓 + 三字名（如 张明德文）的扩展五格公式
+// 单姓 + 三字名（如 孔明德文）的扩展五格公式
 function grids4(surnameStrokes, [a, b, c]) {
   return {
     tian: surnameStrokes + 1,
@@ -141,7 +141,7 @@ if (isCli) {
   try {
     if (argv[0] === '--best') {
       const surname = argv[1];
-      if (!surname) { console.log('用法: node score.mjs --best <姓> [生肖]  例: node score.mjs --best 张 鼠'); process.exit(0); }
+      if (!surname) { console.log('用法: node score.mjs --best <姓> [生肖]  例: node score.mjs --best 孔 鼠'); process.exit(0); }
       printBestForSurname(surname, argv[2] || '鼠');
     } else {
       const [surname, given, zodiac] = argv;

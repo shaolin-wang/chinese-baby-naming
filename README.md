@@ -32,28 +32,137 @@ chinese-baby-naming/
 
 ## 安装
 
-脚本依赖两个 npm 包（康熙笔画引擎 + 姓名学五格引擎）：
+### 前置要求
+
+- **Node.js**（建议 18 或更高；脚本为 ESM `.mjs`，使用现代语法）
+- 可选：**git**（用于克隆仓库）
+- 可选：**Claude Code**（仅当你想把它当 skill 用；只想跑脚本可跳过）
+
+### 方式一：作为 Claude Code skill 安装（推荐）
+
+把仓库克隆到 Claude Code 的 skills 目录，再安装依赖：
 
 ```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/shaolin-wang/chinese-baby-naming.git ~/.claude/skills/chinese-baby-naming
+cd ~/.claude/skills/chinese-baby-naming
 npm install
 ```
 
-## 使用
+> Windows 用户：`~` 即 `C:\Users\<你的用户名>`（等价于 `%USERPROFILE%`），上面的 `~/.claude/skills` 对应 `%USERPROFILE%\.claude\skills`。
+
+装好后重启 Claude Code，直接说「帮我给宝宝起名」「成人改名」即可触发；也可用 `/chinese-baby-naming` 显式调用。
+
+### 方式二：只装离线脚本（不装 skill）
+
+只想跑命理计算脚本时，克隆到任意目录并装依赖即可：
 
 ```bash
-# 五格三才评分（单姓 + 双字名 / 三字名）
-node scripts/score.mjs 张 明轩
-node scripts/score.mjs 张 明德文
+git clone https://github.com/shaolin-wang/chinese-baby-naming.git
+cd chinese-baby-naming
+npm install
+```
 
-# 枚举某姓氏的「五格全吉 + 三才吉」最佳模型（第二个参数为生肖）
-node scripts/score.mjs --best 张 鼠
+### 依赖说明
 
-# 批量生成候选名（<姓> <生肖> <性别 m/f> [字辈字]）
-node scripts/generate.mjs 张 鼠 m
+`npm install` 安装两个**纯本地离线库**（不联网、不上传任何数据）：
 
-# 预产期区间逐日排盘
+| 包 | 作用 |
+|---|---|
+| `shunshi-kangxi-core` | 康熙字典笔画引擎（按繁体笔画计算） |
+| `shunshi-naming-core` | 姓名学引擎：五格三才、81 数理、生肖宜忌 |
+
+## 使用
+
+所有脚本都在 `scripts/` 下，用 `node scripts/<脚本>.mjs <参数>` 运行。**所有笔画均按康熙（繁体）字典计算**，与简体字的笔画数可能不同。
+
+### 1. 单个名字评分 —— `score.mjs`
+
+对任意「姓 + 名」打分，输出五格、三才、凶数格与生肖宜忌：
+
+```bash
+node scripts/score.mjs 孔 彦瑾
+```
+
+输出示例（真实运行结果）：
+
+```
+孔彦瑾  (康熙笔画: 孔=4 彦=9 瑾=16)
+五格: 天5(大吉) 人13(大吉) 地25(吉) 外17(吉) 总29(大吉)
+三才: 土火土(大吉)
+凶数格: 0  |  生肖(鼠): 彦(宜) 瑾(宜)
+```
+
+- 双字名：`node scripts/score.mjs <姓> <名>`
+- 三字名（含字辈扩展公式）：`node scripts/score.mjs 孔 明德文`
+- 第三个参数可指定生肖（默认「鼠」）：`node scripts/score.mjs 孔 彦瑾 龙`
+
+### 2. 枚举某姓的最佳五格模型 —— `score.mjs --best`
+
+列出「本姓 + 生肖」下所有「五格全吉/吉 + 三才吉」的模型，并给出每个格子可落的具体字：
+
+```bash
+node scripts/score.mjs --best 孔 鼠
+```
+
+输出（节选）：
+
+```
+=== 孔姓（康熙4画 · 天格5）五格全吉/吉 + 三才吉 可用模型与落字 ===
+共 185 个可用模型（按可落字数降序）：
+
+【1】天5 人15(大吉) 地21(大吉) 外11(大吉) 总25(吉)  三才土土木(吉)
+    首字需 11 画（精选库 9 字 / 康熙常用字库约 524 字）：康(木) 茂(木·男) 启(木·男) …
+    次字需 10 画（精选库 14 字 / 康熙常用字库约 501 字）：家(木) 起(木·男) …
+```
+
+### 3. 批量生成候选名 —— `generate.mjs`
+
+按最佳模型分组，批量产出**合格名**（五格无凶/大凶 + 三才吉/大吉 + 生肖非忌），按综合评分降序：
+
+```bash
+node scripts/generate.mjs 孔 鼠 m      # 自由取名 · 男名（双字）
+node scripts/generate.mjs 孔 鼠 f 某   # 固定字辈「某X」轨 · 女名
+```
+
+参数：
+
+| 位置 | 参数 | 说明 | 取值示例 |
+|---|---|---|---|
+| 1 | 姓 | 单姓 | 孔 |
+| 2 | 生肖 | 十二生肖之一 | 鼠 牛 虎 兔 龙 蛇 马 羊 猴 鸡 狗 猪 |
+| 3 | 性别 | `m`=男，`f`=女 | m / f |
+| 4（可选） | 字辈 | 固定字辈字，生成「字辈X」轨 | 某 |
+
+> 提示：候选字来自内置「精选库」（`scripts/pool.mjs`），覆盖的字有限；笔画较多的姓氏可能组合不出合格名、返回「合格名共 0 个」。此时请改用 `--best` 看模型再人工配字，或到 `pool.mjs` 扩充字库。
+
+### 4. 预产期区间逐日排盘 —— `bazi-range.mjs`
+
+未出生、仅知预产期区间时，逐日排出年/月/日柱与日主五行（缺时柱，喜用神仅可初判）：
+
+```bash
 node scripts/bazi-range.mjs 2027-03-01 2027-03-15
 ```
+
+输出（节选）：
+
+```
+区间 2027-03-01 ~ 2027-03-15  共 15 天
+年柱 丁未（生肖 羊）· 月柱 壬寅（跨节气请复核）
+
+| 日期 | 年 | 月 | 日柱 | 日主五行 | 阴阳 |
+| 2027-03-01 | 丁未 | 壬寅 | 己卯 | 土 | 阴 |
+| 2027-03-02 | 丁未 | 壬寅 | 庚辰 | 金 | 阳 |
+```
+
+### 参数速查
+
+| 脚本 | 命令 | 作用 |
+|---|---|---|
+| score.mjs | `node scripts/score.mjs <姓> <名> [生肖]` | 单个名字评分 |
+| score.mjs | `node scripts/score.mjs --best <姓> [生肖]` | 枚举全吉五格模型 |
+| generate.mjs | `node scripts/generate.mjs <姓> <生肖> <m/f> [字辈]` | 批量生成合格名 |
+| bazi-range.mjs | `node scripts/bazi-range.mjs <起> <止>` | 预产期区间排盘 |
 
 ## 免责声明
 

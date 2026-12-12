@@ -1,7 +1,7 @@
 // 中文宝宝起名 · 批量候选生成器（离线确定性，真实康熙笔画）
 // 用法：node generate.mjs <姓> <生肖> <性别 m/f> <字辈字?可空>
-//   例：node generate.mjs 张 鼠 m        → 自由取名 男名 排名
-//       node generate.mjs 张 鼠 m 某     → 含固定字辈「某X」轨
+//   例：node generate.mjs 孔 鼠 m        → 自由取名 男名 排名
+//       node generate.mjs 孔 鼠 m 某     → 含固定字辈「某X」轨
 // 输出：只保留「合格名」（五格无凶/大凶 + 三才吉/大吉 + 生肖非忌），按优先级降序
 import { totalKangxiStrokes } from 'shunshi-kangxi-core';
 import { wuge, sancai, shuliLevel, judgeCharAllZodiacs } from 'shunshi-naming-core';
