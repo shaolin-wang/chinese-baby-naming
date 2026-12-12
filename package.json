@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "shunshi-naming-core": "^0.1.0",
+    "shunshi-kangxi-core": "^0.1.1"
+  }
+}
