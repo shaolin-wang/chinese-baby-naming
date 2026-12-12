@@ -4,6 +4,8 @@
 
 > 命理内容（八字 / 五格 / 生肖 / 神煞）属传统文化视角，输出仅供娱乐参考，不作科学预测。
 
+> **这是 skill，不是 npm 包**：主要在 **Claude Code** 里使用——在对话中说「给宝宝起名 / 成人改名」，skill 会引导走完整流程（收集信息 → 排盘 → 出方案）。`scripts/` 下的脚本是 skill 内部调用的命理计算工具，也可以单独手动运行做快速核验。安装方式见下方[安装](#安装)。
+
 ## 功能特性
 
 - **出处硬规则**：每个候选字/名必须给出真实出处，格式 `《篇章名》"原文"`；查不到就明说，严禁编造。
@@ -34,9 +36,11 @@ chinese-baby-naming/
 
 ### 前置要求
 
+- **Claude Code**（作为 skill 使用时必需）
 - **Node.js**（建议 18 或更高；脚本为 ESM `.mjs`，使用现代语法）
 - 可选：**git**（用于克隆仓库）
-- 可选：**Claude Code**（仅当你想把它当 skill 用；只想跑脚本可跳过）
+
+> 关于 npm：本 skill **暂未发布到 npm**，不能 `npm install chinese-baby-naming`。下面的 `npm install` 只是安装脚本依赖的两个库，**不会把 skill 装进 Claude Code**。
 
 ### 方式一：作为 Claude Code skill 安装（推荐）
 
@@ -53,9 +57,9 @@ npm install
 
 装好后重启 Claude Code，直接说「帮我给宝宝起名」「成人改名」即可触发；也可用 `/chinese-baby-naming` 显式调用。
 
-### 方式二：只装离线脚本（不装 skill）
+### 方式二：只跑脚本（不进 Claude Code）
 
-只想跑命理计算脚本时，克隆到任意目录并装依赖即可：
+如果你只是想单独跑命理计算脚本（不需要 Claude Code），克隆到任意目录并装依赖即可：
 
 ```bash
 git clone https://github.com/shaolin-wang/chinese-baby-naming.git
